@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hospital prototipo 0.1</title>
+<meta name="claude:search" content="Prototipo de juego de terror en primera persona con estética de cámara corporal, en horizontal para celular y navegador. El jugador recorre un hospital oscuro con linterna revisando camas, burós, baños y estantes en busca de cinco partes de un muñeco, corre o se esconde en armarios de un perseguidor y completa un ritual en un cuarto seguro para escapar. Gráficos de formas grises, joystick táctil, botón de correr, sonido generado.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<canvas id="grain" width="160" height="90"></canvas>
+<div id="vig"></div>
+<div id="hidev"></div>
+<div id="flash"></div>
+<div id="hud">
+  <div id="rec"><span class="dot"></span>REC · UNIDAD 07</div>
+  <div id="clock"><div id="time">22/12/2026 02:13:07</div><div id="lives">VIDAS ■■■</div></div>
+  <div id="obj"><div id="objt">Encuentra las partes: 0/5</div><div id="parts"></div></div>
+  <div id="cross"></div>
+  <div id="toast"></div>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<button id="act">—</button>
+<button id="run">CORRER</button>
+<button id="flip">VOLTEAR ⟲</button>
+
+<div class="scr" id="start">
+  <h1>HOSPITAL</h1>
+  <p>Las 5 partes del perro están escondidas en camas, burós, excusados, lavabos, estantes y cajas. Revisa los muebles, llévalas al cuarto seguro y colócalas en el símbolo para revivirlo. Él te guiará a la salida.</p>
+  <p>Él es más rápido que tú caminando, pero no si corres. Escóndete en un armario y espera a que se vaya. Tienes 3 vidas.</p>
+  <p>Celular (horizontal): joystick a la izquierda, desliza a la derecha para mirar, botones de correr y acción.<br>Computadora: WASD, mouse para mirar, Shift para correr, E para acción.</p>
+  <button id="go">EMPEZAR</button>
+  <small>Prototipo 0.1 · formas grises · personajes y nombres pendientes · usa audífonos</small>
+</div>
+<div class="scr" id="end">
+  <h1 id="endt">ESCAPASTE</h1>
+  <p id="endp"></p>
+  <button id="again">JUGAR OTRA VEZ</button>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

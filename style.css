@@ -1,0 +1,33 @@
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8e8e8;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{display:block;width:100%;height:100%}
+#app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform-origin:0 0}
+#flip{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:auto;min-width:44px;min-height:36px;background:rgba(0,0,0,.5);color:#ccc;border:1px solid rgba(255,255,255,.3);border-radius:6px;font:600 12px ui-monospace,Menlo,monospace;display:none;z-index:6}
+#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.1;image-rendering:pixelated}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.88) 100%)}
+#hidev{position:fixed;inset:0;pointer-events:none;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.95) 0 38px,rgba(0,0,0,0) 38px 50px)}
+#flash{position:fixed;inset:0;pointer-events:none;background:#900;opacity:0;transition:opacity .7s}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));font-size:13px;text-shadow:0 0 4px #000}
+#rec{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));letter-spacing:1px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e22;margin-right:6px;vertical-align:-1px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#clock{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));text-align:right}
+#lives{color:#e44;margin-top:4px}
+#obj{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + 26px);left:max(16px,env(safe-area-inset-left));max-width:60vw;color:#ddd}
+#parts{margin-top:6px;line-height:1.5;color:#888}
+#parts .ok{color:#9e9}
+#toast{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);max-width:min(86vw,520px);text-align:center;background:rgba(0,0,0,.72);padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.45;opacity:0;transition:opacity .3s}
+#toast b{color:#f6c96b}
+#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.5)}
+#joy{position:fixed;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.3)}
+#act{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,20,20,.55);color:#fff;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.5px;touch-action:none;opacity:.35}
+#act.on{opacity:1;border-color:#f6c96b;color:#f6c96b}
+#run{position:fixed;right:max(30px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 112px);width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,20,20,.55);color:#fff;font:600 11px ui-monospace,Menlo,monospace;touch-action:none}
+#run.on{background:rgba(140,20,20,.75);border-color:#ff6a5a}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#1a0f0f 0%,#000 75%);z-index:5}
+.scr h1{font:700 44px/1.05 ui-monospace,Menlo,monospace;letter-spacing:6px;margin:0 0 10px;color:#d8d2c4}
+.scr p{max-width:440px;color:#aaa;font-size:14px;line-height:1.55;margin:6px 0}
+.scr button{margin-top:22px;min-width:200px;min-height:52px;font:600 16px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#7a1010;color:#fff;border:0;border-radius:6px}
+.scr small{color:#666;margin-top:18px;font-size:12px}
+#end{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
