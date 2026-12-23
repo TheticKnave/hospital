@@ -234,14 +234,18 @@ function search(f){f.searched=true;sfx.rummage();if(f.part)take(f.part,f);else t
 function take(p,f){p.got=true;sfx.chime();const n=parts.filter(q=>q.got).length;toast(`Encontraste ${p.n.toLowerCase()} ${f.n} (${n}/5)`,2.6);
   if(n===5)setTimeout(()=>toast('¡Las tienes todas! Regresa al cuarto seguro.',3,'Guía (radio)'),1200);updHud();}
 function talk(){const all=parts.every(p=>p.got);toast(all&&!st.placed?GUIDE[3]:GUIDE[st.talk%3],4,'Guía');if(!all)st.talk++;}
-function hide(w){st.hidden=true;st.hw=w;st.prev={x:pl.x,z:pl.z};sfx.door();$('hidev').style.display='block';
+// mira hacia afuera del armario, por el lado libre desde donde entró el jugador
+function faceOut(){const w=st.hw;let b=null,bd=-1e9;for(const[dx,dz]of D4){if(solidP(at(w.cx+dx,w.cz+dz)))continue;
+    const d=dx*(st.prev.x-w.x)+dz*(st.prev.z-w.z);if(d>bd){bd=d;b=[dx,dz];}}
+  if(b){pl.yaw=Math.atan2(-b[0],-b[1]);pl.pitch=0;}}
+function hide(w){st.hidden=true;st.hw=w;st.prev={x:pl.x,z:pl.z};faceOut();sfx.door();$('hidev').style.display='block';
   if(en.state!=='chase')return;
   const sawYou=d2(en.x,en.z,pl.x,pl.z)<9&&st.t-en.lastSeen<1.2;
   if(sawYou){ // se acerca al armario, husmea unos segundos y se va
     let best=null,bd=1e9;for(const[dx,dz]of D4){const nx=w.cx+dx,nz=w.cz+dz;if(!passE(at(nx,nz)))continue;const p=cc(nx,nz),d=d2(p.x,p.z,st.prev.x,st.prev.z);if(d<bd){bd=d;best={x:nx,z:nz};}}
     en.state='linger';en.linger=3.5+Math.random()*1.5;if(best)goTo(best.x,best.z);else en.path=[];
   }else{en.state='search';en.path=null;}}
-function unhide(){st.hidden=false;pl.x=st.prev.x;pl.z=st.prev.z;st.hw=null;sfx.door();$('hidev').style.display='none';}
+function unhide(){faceOut();st.hidden=false;pl.x=st.prev.x;pl.z=st.prev.z;st.hw=null;sfx.door();$('hidev').style.display='none';}
 function place(){st.placed=true;sfx.ritual();
   parts.forEach((p,i)=>{const s=slots[i];p.m.visible=true;p.m.position.set(R.x+s.x,.25,R.z+s.z);});
   toast('Colocas las partes en el símbolo…',2);
