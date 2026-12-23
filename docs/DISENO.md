@@ -32,6 +32,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - Centro: recepción, farmacia, laboratorio, terapia intensiva, consultorio 1 y baños públicos.
 - Administración: 2 oficinas, dirección, sala de juntas y archivo.
 - Servicios: comedor, cocina, lavandería y morgue, con pasillo trasero.
+- 12 armarios para esconderse, cada uno en una sala distinta y al menos uno por zona.
 - La capilla es el cuarto seguro: ahí están la guía y el símbolo del ritual.
 - Todas las salas, salvo el cuarto seguro, tienen al menos dos accesos.
 
