@@ -1,6 +1,6 @@
 # Hospital
 
-Juego de terror en primera persona (body cam) para navegador y celular. Prototipo 0.4.
+Juego de terror en primera persona (body cam) para navegador y celular. Prototipo 0.5.
 
 Jugar: activa GitHub Pages (Settings, Pages, rama `main`, carpeta raíz) y abre la liga que te da.
 

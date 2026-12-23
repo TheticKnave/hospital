@@ -1,4 +1,4 @@
-# Documento de diseño — Hospital (versión prototipo 0.4)
+# Documento de diseño — Hospital (versión prototipo 0.5)
 
 ## Concepto
 Terror en primera persona con estética de cámara corporal: grano, marca REC, hora en pantalla, linterna. Un hospital abandonado construido sobre un viejo estudio de animación. Referencia de ritmo y estructura: juegos de terror de Roblox como "Mouse" (buscar objetos, esconderse, escapar).
@@ -14,7 +14,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 
 ## Ciclo de juego
 1. Empiezas en el cuarto seguro. La guía explica el objetivo. El villano no puede entrar ahí.
-2. Revisas muebles (camas, burós, excusados, lavabos, estantes, cajas) para encontrar las 5 partes. Cambian de lugar en cada partida.
+2. Revisas muebles (camas, burós, excusados, lavabos, escritorios, archiveros, estantes, cajas) para encontrar las 5 partes. Cambian de lugar en cada partida.
 3. El villano patrulla. Si te ve, grita y te persigue.
    - Caminando, él es más rápido que tú. Corriendo (infinito), tú eres más rápido.
    - Puedes esconderte en armarios. Si te vio entrar, espera afuera 3 a 5 segundos y se va lejos.
@@ -23,7 +23,16 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 5. El perro revive, el villano desaparece por el resto de la partida y el perro te guía a la salida. Llegar a la salida es ganar.
 
 ## Mapa
-- Cuadrícula de 25 x 17 celdas: pasillos, 4 cuartos de camas, 3 baños, 3 clósets, cuarto seguro y salida.
+- Un piso de 75 x 51 m (cuadrícula de 1 m). Plano en `docs/plano.png`.
+- Tres pasillos principales unidos por dos transversales, con letreros en las puertas.
+- Hospitalización: 6 habitaciones con baño compartido, ropería, enfermería y descanso médico.
+- Cirugía: 3 quirófanos, esterilización, vestidores y recuperación.
+- Imagenología: rayos X, tomografía, sala de control y almacén médico.
+- Urgencias: triage, consultorio 2 y sala de urgencias con cubículos. La salida es su puerta de ambulancias.
+- Centro: recepción, farmacia, laboratorio, terapia intensiva, consultorio 1 y baños públicos.
+- Administración: 2 oficinas, dirección, sala de juntas y archivo.
+- Servicios: comedor, cocina, lavandería y morgue, con pasillo trasero.
+- La capilla es el cuarto seguro: ahí están la guía y el símbolo del ritual.
 - Todas las salas, salvo el cuarto seguro, tienen al menos dos accesos.
 
 ## Controles
@@ -37,6 +46,6 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 ## Pendiente (en orden)
 1. Identidad: nombre del juego, nombres y diseño original de los 3 personajes, guía de estilo visual.
 2. Arte: texturas del hospital y muebles, modelos 3D de personajes (con Higgsfield), animaciones.
-3. Contenido: llaves y puertas cerradas, notas con la historia, más cuartos o un segundo piso, susto al ser atrapado.
+3. Contenido: llaves y puertas cerradas, notas con la historia, un segundo piso, susto al ser atrapado.
 4. Pruebas con 3 a 5 jugadores de 13+.
 5. Publicación (itch.io).
