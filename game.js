@@ -175,7 +175,7 @@ function reset(){
   exitOpen=false;
   st={run:false,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0};
   pl={x:P0.x,z:P0.z,yaw:-Math.PI/2,pitch:0,bob:0};
-  en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false};
+  en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false,walk:0};
   dg={x:R.x,z:R.z,path:null,dir:0};running=false;$('run').classList.remove('on');$('run').textContent='CORRER';
   furn.forEach(f=>{f.searched=false;f.part=null;});
   const pool=[...furn].sort(()=>Math.random()-.5);
@@ -201,6 +201,7 @@ const sfx={
   chime(){tone('triangle',660,660,.15,.01,.3);tone('triangle',990,990,.12,.01,.4,.12);},
   scream(){noise(.6,.01,.9,900,.7);tone('sawtooth',220,90,.3,.01,.9);},
   step(){noise(.05,.005,.08,500,1.5);},
+  estep(v){tone('triangle',120,52,v*.7,.006,.17);noise(v,.004,.13,420,.8,'lowpass');noise(v*.3,.004,.05,1400,1.2);}, // paso pesado del villano
   door(){tone('sine',180,120,.15,.02,.25);noise(.12,.01,.2,400,2);},
   rummage(){noise(.14,.01,.12,1200,1.2);noise(.1,.01,.14,700,1.5);},
   ritual(){tone('sine',110,220,.2,.4,1.6);tone('sine',165,330,.15,.4,1.6,.2);}};
@@ -277,7 +278,8 @@ function sees(){if(st.hidden||inSafe())return false;const d=d2(en.x,en.z,pl.x,pl
   if(d>3.5){const a=Math.atan2(pl.x-en.x,pl.z-en.z);let df=Math.abs(((a-en.dir+Math.PI*3)%(Math.PI*2))-Math.PI);if(df>1.3)return false;}
   return los(en.x,en.z,pl.x,pl.z);}
 function goTo(tx,tz){const c=cellOf(en.x,en.z);en.path=bfs(c.x,c.z,tx,tz,passE)||[];}
-function updEnemy(dt){if(st.gone)return;
+const STEP_LEN=1.25,STEP_HEAR=18; // metros entre pasos del villano y distancia máxima a la que se oyen
+function updEnemy(dt){if(st.gone)return;const ox=en.x,oz=en.z;
   const hunt=st.revived;const ec=cellOf(en.x,en.z);
   if(sees()||(hunt&&!inSafe()&&!st.hidden)){if(en.state!=='chase'&&st.screechCd<=0&&!hunt){sfx.screech();st.screechCd=8;toast('¡Te vio! Corre o escóndete.',2);}en.state='chase';en.lastSeen=st.t;en.lk=cellOf(pl.x,pl.z);}
   const cs=hunt?E_HUNT:E_CHASE;
@@ -294,6 +296,9 @@ function updEnemy(dt){if(st.gone)return;
   else if(en.state==='search'){if(en.path===null){if(en.lk&&passE(at(en.lk.x,en.lk.z)))goTo(en.lk.x,en.lk.z);else en.path=[];}
     if(follow(en,2.6,dt)){en.state='patrol';en.path=[];en.far=st.hidden;}}
   enemy.position.set(en.x,0,en.z);enemy.rotation.y=en.dir;
+  // pasos: siguen la distancia recorrida (al perseguir suenan más rápido) y suben de volumen al acercarse
+  en.walk+=d2(ox,oz,en.x,en.z);
+  if(en.walk>=STEP_LEN){en.walk%=STEP_LEN;const k=1-d2(en.x,en.z,pl.x,pl.z)/STEP_HEAR;if(k>0)sfx.estep(.8*k*k);}
   // atrapar
   if(st.inv<=0){const d=d2(en.x,en.z,pl.x,pl.z);
     if(!st.hidden&&!inSafe()&&d<.95)caught();}
