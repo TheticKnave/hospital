@@ -210,7 +210,7 @@ const enemyCells=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(passE(x,z))enemyC
 let st,pl,en,dg;
 function reset(){
   exitOpen=false;
-  st={run:false,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0};
+  st={run:false,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0,drip:2,far:rnd(AMB_MIN,AMB_MAX)};
   pl={x:P0.x,z:P0.z,yaw:Math.PI,pitch:0,bob:0};
   en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false,walk:0};
   dg={x:R.x,z:R.z,path:null,dir:0};running=false;$('run').classList.remove('on');$('run').textContent='CORRER';
@@ -228,10 +228,11 @@ function initAudio(){try{AC=new(window.AudioContext||window.webkitAudioContext)(
   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const o=AC.createOscillator();o.frequency.value=41;const g=AC.createGain();g.gain.value=.05;o.connect(g);g.connect(master);o.start();
   const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const ng=AC.createGain();ng.gain.value=.05;n.connect(f);f.connect(ng);ng.connect(master);n.start();
+  initAmb();
 }catch(e){AC=null;}}
-function env(node,vol,a,d,t0){const g=AC.createGain();const t=t0??AC.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);node.connect(g);g.connect(master);return t;}
-function tone(type,f1,f2,vol,a,d,delay=0){if(!AC)return;const o=AC.createOscillator();o.type=type;const t=AC.currentTime+delay;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(o,vol,a,d,t);o.start(t);o.stop(t+a+d+.05);}
-function noise(vol,a,d,freq,q=1,type='bandpass'){if(!AC)return;const n=AC.createBufferSource();n.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;n.connect(f);const t=env(f,vol,a,d);n.start(t);n.stop(t+a+d+.05);}
+function env(node,vol,a,d,t0,out=master){const g=AC.createGain();const t=t0??AC.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);node.connect(g);g.connect(out);return t;}
+function tone(type,f1,f2,vol,a,d,delay=0,out=master){if(!AC)return;const o=AC.createOscillator();o.type=type;const t=AC.currentTime+delay;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(o,vol,a,d,t,out);o.start(t);o.stop(t+a+d+.05);}
+function noise(vol,a,d,freq,q=1,type='bandpass',delay=0,out=master){if(!AC)return;const n=AC.createBufferSource();n.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;n.connect(f);const t=env(f,vol,a,d,AC.currentTime+delay,out);n.start(t);n.stop(t+a+d+.05);}
 const sfx={
   beat(v){tone('sine',62,45,v,.01,.16);tone('sine',58,42,v*.7,.01,.14,.2);},
   screech(){tone('sawtooth',1150,330,.22,.03,.75);tone('square',900,260,.08,.03,.7);noise(.25,.02,.7,1800,3);},
@@ -242,6 +243,47 @@ const sfx={
   door(){tone('sine',180,120,.15,.02,.25);noise(.12,.01,.2,400,2);},
   rummage(){noise(.14,.01,.12,1200,1.2);noise(.1,.01,.14,700,1.5);},
   ritual(){tone('sine',110,220,.2,.4,1.6);tone('sine',165,330,.15,.4,1.6,.2);}};
+
+/* ---------- SONIDO AMBIENTAL ---------- */
+const AMB_MIN=10,AMB_MAX=40; // segundos entre crujidos y golpes lejanos
+const HUM_VOL=.035,DRIP_VOL=.16,FAR_VOL=2; // volumen de lámparas, goteo y ruidos lejanos
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let humG,echo;
+function initAmb(){
+  // eco de pasillo vacío: ruido que se apaga en 2.2 s
+  const len=AC.sampleRate*2.2|0,ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+  echo=AC.createConvolver();echo.buffer=ir;echo.connect(master);
+  // zumbido de lámparas: 120 Hz y sus armónicos, que sí se oyen en la bocina del celular
+  humG=AC.createGain();humG.gain.value=0;humG.connect(master);
+  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=480;f.Q.value=.6;f.connect(humG);
+  for(const[type,fr,v]of[['sawtooth',120,.6],['sawtooth',120.7,.4],['square',240.3,.25]]){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=fr;g.gain.value=v;o.connect(g);g.connect(f);o.start();}
+}
+// salida con dirección (-1 izquierda, 1 derecha): una parte directa y otra con eco
+function lugarSon(pan,dry,wet){const i=AC.createGain(),a=AC.createGain(),b=AC.createGain();a.gain.value=dry;b.gain.value=wet;
+  let o=i;if(AC.createStereoPanner){o=AC.createStereoPanner();o.pan.value=pan;i.connect(o);}
+  o.connect(a);a.connect(master);o.connect(b);b.connect(echo);return i;}
+const amb={
+  drip(v,pan){const o=lugarSon(pan,.8,.35),f=rnd(850,1300);tone('sine',f,f*1.7,v,.003,.07,0,o);tone('sine',f*.6,f*.9,v*.4,.003,.05,.09,o);},
+  creak(v,pan){const o=lugarSon(pan,.25,.5),t=AC.currentTime,d=rnd(.8,1.7),s=AC.createOscillator(),f=AC.createBiquadFilter();
+    s.type='sawtooth';s.frequency.setValueAtTime(rnd(28,45),t);for(let i=1;i<=6;i++)s.frequency.linearRampToValueAtTime(rnd(30,95),t+d*i/6);
+    f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(rnd(450,700),t);f.frequency.linearRampToValueAtTime(rnd(700,1200),t+d);
+    s.connect(f);env(f,v*2,d*.4,d*.6,t,o);s.start(t);s.stop(t+d+.05);},
+  // golpes sueltos y con mucho eco, para no confundirlos con los pasos del villano
+  thud(v,pan){const o=lugarSon(pan,.12,.6),n=1+(Math.random()*3|0);let t=0;
+    for(let i=0;i<n;i++){const k=v*rnd(.6,1);tone('sine',rnd(130,170),55,k,.006,.3,t,o);noise(k*.8,.004,.16,380,.8,'lowpass',t,o);tone('triangle',rnd(300,420),260,k*.15,.004,.4,t,o);t+=rnd(.35,1.1);}}};
+const lavabos=furn.filter(f=>f.type==='lavabo');
+function near(list){let b=null,bd=1e9;for(const o of list){const d=Math.hypot(o.x-pl.x,o.z-pl.z);if(d<bd){bd=d;b=o;}}return{o:b,d:bd};}
+function updAmb(dt){if(!AC)return;
+  // más fuerte junto a las lámparas que parpadean
+  const l=near(flick.map(f=>f.position)).d;humG.gain.setTargetAtTime(HUM_VOL*(1+1.5*Math.max(0,1-l/10)),AC.currentTime,.3);
+  // gotea el lavabo más cercano; de lejos queda apenas un eco
+  st.drip-=dt;if(st.drip<=0){st.drip=rnd(1.6,5);const{o,d}=near(lavabos),k=Math.max(0,1-d/14);
+    const pan=d<.1?0:((o.x-pl.x)*Math.cos(pl.yaw)-(o.z-pl.z)*Math.sin(pl.yaw))/d;amb.drip(DRIP_VOL*(.2+.8*k*k),pan*.8);}
+  st.far-=dt;if(st.far<=0){st.far=rnd(AMB_MIN,AMB_MAX);amb[Math.random()<.5?'creak':'thud'](FAR_VOL*rnd(.6,1),rnd(-.9,.9));}}
+function hushAmb(){if(AC)humG.gain.setTargetAtTime(0,AC.currentTime,.4);}
+// al salir de la app o cambiar de pestaña se calla todo
+document.addEventListener('visibilitychange',()=>{if(!AC)return;const p=document.hidden?AC.suspend():AC.resume();p&&p.catch&&p.catch(()=>{});});
 
 /* ---------- HUD ---------- */
 const $=i=>document.getElementById(i);
@@ -361,7 +403,7 @@ function updDog(dt){if(!st.revived)return;const near=d2(dg.x,dg.z,pl.x,pl.z)<5;
   dog.position.set(dg.x,0,dg.z);dog.rotation.y=dg.dir;
   const c=cellOf(pl.x,pl.z);if(at(c.x,c.z)==='X')end(true);}
 
-function end(win){st.run=false;st.over=true;$('endt').textContent=win?'ESCAPASTE':'TE ATRAPÓ';
+function end(win){st.run=false;st.over=true;hushAmb();$('endt').textContent=win?'ESCAPASTE':'TE ATRAPÓ';
   $('endp').textContent=win?`Saliste del hospital con el perro. Vidas restantes: ${st.lives}. Tiempo: ${fmt(st.t)}.`:'Te quedaste sin vidas dentro del hospital.';
   $('end').style.display='flex';if(document.exitPointerLock)document.exitPointerLock();}
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -378,7 +420,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     if(!st.hidden&&mm>.05){const n=Math.hypot(mx,mz),sp=((running||keys.ShiftLeft||keys.ShiftRight)?RUN:WALK)*mm*dt,fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
       const vx=(fx*mz+rx*mx)/n*sp,vz=(fz*mz+rz*mx)/n*sp;if(canStand(pl.x+vx,pl.z,.3))pl.x+=vx;if(canStand(pl.x,pl.z+vz,.3))pl.z+=vz;
       const fast=running||keys.ShiftLeft||keys.ShiftRight;const pb=pl.bob;pl.bob+=dt*(fast?13:9)*mm;if(Math.floor(pb/Math.PI)!==Math.floor(pl.bob/Math.PI))sfx.step();}
-    updEnemy(dt);updDog(dt);
+    updEnemy(dt);updDog(dt);updAmb(dt);
     // sonido de cercanía
     const ed=st.gone?99:d2(en.x,en.z,pl.x,pl.z);st.hb-=dt;if(ed<14&&st.hb<=0){sfx.beat(.35*(1-ed/14)+.08);st.hb=.32+(ed/14)*.9;}
     flash.intensity=ed<7&&Math.random()<.12?.4+Math.random()*.8:1.7;

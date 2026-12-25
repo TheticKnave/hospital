@@ -40,6 +40,12 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - Celular: joystick a la izquierda, deslizar a la derecha para mirar, botones CORRER (alterna) y ACCIÓN (contextual: revisar, esconderse, salir, hablar, colocar).
 - Computadora: WASD, mouse, Shift para correr, E para acción.
 
+## Sonido ambiental
+- Todo se genera con Web Audio, sin archivos.
+- Zumbido de lámparas fluorescentes, más fuerte junto a las que parpadean.
+- Goteo que sale del lavabo más cercano.
+- Crujidos y golpes lejanos al azar cada 10 a 40 segundos. Llevan eco para no confundirse con los pasos del villano.
+
 ## Estado actual (validado por el dueño)
 - Mecánica completa y dificultad aprobada.
 - Todo es de formas grises y siluetas provisionales. Sonido generado por código.
