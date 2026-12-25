@@ -46,6 +46,11 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - Goteo que sale del lavabo más cercano.
 - Crujidos y golpes lejanos al azar cada 10 a 40 segundos. Llevan eco para no confundirse con los pasos del villano.
 
+## Voz del villano
+- Patrullando: respiración pesada. Buscando o esperando junto al armario: gruñido. Persiguiendo: grito al verte y otra vez cada 4 a 7 segundos.
+- El volumen depende de la distancia y el lado (izquierda o derecha) de dónde está respecto a la vista del jugador. Cambian en vivo.
+- Alcance: respiración 22 m, gruñido 28 m, grito 45 m. Se ajusta en `VOZ` de `game.js`.
+
 ## Estado actual (validado por el dueño)
 - Mecánica completa y dificultad aprobada.
 - Todo es de formas grises y siluetas provisionales. Sonido generado por código.

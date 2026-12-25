@@ -212,7 +212,7 @@ function reset(){
   exitOpen=false;
   st={run:false,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0,drip:2,far:rnd(AMB_MIN,AMB_MAX)};
   pl={x:P0.x,z:P0.z,yaw:Math.PI,pitch:0,bob:0};
-  en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false,walk:0};
+  en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false,walk:0,voz:0,vozK:null,grito:-99};
   dg={x:R.x,z:R.z,path:null,dir:0};running=false;$('run').classList.remove('on');$('run').textContent='CORRER';
   furn.forEach(f=>{f.searched=false;f.part=null;});
   const pool=[...lugares].sort(()=>Math.random()-.5);
@@ -228,14 +228,13 @@ function initAudio(){try{AC=new(window.AudioContext||window.webkitAudioContext)(
   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const o=AC.createOscillator();o.frequency.value=41;const g=AC.createGain();g.gain.value=.05;o.connect(g);g.connect(master);o.start();
   const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const ng=AC.createGain();ng.gain.value=.05;n.connect(f);f.connect(ng);ng.connect(master);n.start();
-  initAmb();
+  initAmb();initVoz();
 }catch(e){AC=null;}}
 function env(node,vol,a,d,t0,out=master){const g=AC.createGain();const t=t0??AC.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);node.connect(g);g.connect(out);return t;}
 function tone(type,f1,f2,vol,a,d,delay=0,out=master){if(!AC)return;const o=AC.createOscillator();o.type=type;const t=AC.currentTime+delay;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(o,vol,a,d,t,out);o.start(t);o.stop(t+a+d+.05);}
 function noise(vol,a,d,freq,q=1,type='bandpass',delay=0,out=master){if(!AC)return;const n=AC.createBufferSource();n.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;n.connect(f);const t=env(f,vol,a,d,AC.currentTime+delay,out);n.start(t);n.stop(t+a+d+.05);}
 const sfx={
   beat(v){tone('sine',62,45,v,.01,.16);tone('sine',58,42,v*.7,.01,.14,.2);},
-  screech(){tone('sawtooth',1150,330,.22,.03,.75);tone('square',900,260,.08,.03,.7);noise(.25,.02,.7,1800,3);},
   chime(){tone('triangle',660,660,.15,.01,.3);tone('triangle',990,990,.12,.01,.4,.12);},
   scream(){noise(.6,.01,.9,900,.7);tone('sawtooth',220,90,.3,.01,.9);},
   step(){noise(.05,.005,.08,500,1.5);},
@@ -281,7 +280,38 @@ function updAmb(dt){if(!AC)return;
   st.drip-=dt;if(st.drip<=0){st.drip=rnd(1.6,5);const{o,d}=near(lavabos),k=Math.max(0,1-d/14);
     const pan=d<.1?0:((o.x-pl.x)*Math.cos(pl.yaw)-(o.z-pl.z)*Math.sin(pl.yaw))/d;amb.drip(DRIP_VOL*(.2+.8*k*k),pan*.8);}
   st.far-=dt;if(st.far<=0){st.far=rnd(AMB_MIN,AMB_MAX);amb[Math.random()<.5?'creak':'thud'](FAR_VOL*rnd(.6,1),rnd(-.9,.9));}}
-function hushAmb(){if(AC)humG.gain.setTargetAtTime(0,AC.currentTime,.4);}
+function hushAmb(){if(!AC)return;humG.gain.setTargetAtTime(0,AC.currentTime,.4);hushVoz();}
+
+/* ---------- VOZ DEL VILLANO ---------- */
+// por estado: v volumen al tenerlo encima, r metros a los que deja de oírse, c segundos entre un sonido y otro, i espera al entrar al estado
+const VOZ={
+  breath:{v:2.4,r:22,c:[3.1,3.9],i:.6},
+  growl:{v:1.1,r:28,c:[2.6,4.2],i:.15},
+  screech:{v:3,r:45,c:[4,7],i:0}};
+const VOZ_DE={patrol:'breath',search:'growl',linger:'growl',chase:'screech'},GRITO_MIN=3; // segundos mínimos entre gritos
+let vozPan=null;
+function initVoz(){let o=master;if(AC.createStereoPanner){vozPan=AC.createStereoPanner();vozPan.connect(master);o=vozPan;}
+  for(const k in VOZ){const g=VOZ[k].g=AC.createGain();g.gain.value=0;g.connect(o);}}
+const voz={
+  breath(o){noise(.3,.55,.4,1150,1.6,'bandpass',0,o);noise(.5,.3,1.2,520,1.3,'bandpass',1.05,o);tone('sawtooth',78,52,.05,.3,1.1,1.05,o);},
+  // tono grave que vibra, filtrado para que se oiga también en la bocina del celular
+  growl(o){const t=AC.currentTime,d=rnd(1.2,1.8),s=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),am=AC.createGain(),f=AC.createBiquadFilter();
+    s.type='sawtooth';s.frequency.setValueAtTime(rnd(75,90),t);s.frequency.linearRampToValueAtTime(rnd(95,115),t+d*.4);s.frequency.linearRampToValueAtTime(55,t+d);
+    l.frequency.value=rnd(22,30);lg.gain.value=.45;am.gain.value=.55;l.connect(lg);lg.connect(am.gain);
+    f.type='bandpass';f.frequency.value=420;f.Q.value=1.1;s.connect(am);am.connect(f);env(f,.8,d*.35,d*.65,t,o);
+    s.start(t);l.start(t);s.stop(t+d+.05);l.stop(t+d+.05);noise(.2,d*.35,d*.6,650,1.2,'bandpass',0,o);},
+  screech(o){tone('sawtooth',1150,330,.22,.03,.75,0,o);tone('square',900,260,.08,.03,.7,0,o);noise(.25,.02,.7,1800,3,'bandpass',0,o);}};
+function hushVoz(){for(const k in VOZ)VOZ[k].g.gain.setTargetAtTime(0,AC.currentTime,.12);}
+function updVoz(dt){if(!AC)return;if(st.gone){hushVoz();return;}
+  const k=VOZ_DE[en.state],V=VOZ[k],now=AC.currentTime,nuevo=k!==en.vozK;
+  // se oye desde donde está la cámara: dentro del armario si está escondido
+  const L=st.hidden?st.hw:pl,dx=en.x-L.x,dz=en.z-L.z,d=Math.hypot(dx,dz),c=Math.max(0,1-d/V.r);
+  // volumen y lado se actualizan en cada cuadro, así que cambian aunque el sonido ya haya empezado
+  for(const q in VOZ)VOZ[q].g.gain.setTargetAtTime(q===k?V.v*c*c:0,now,q!==k?.12:nuevo?.005:.06);
+  if(vozPan)vozPan.pan.setTargetAtTime((dx*Math.cos(pl.yaw)-dz*Math.sin(pl.yaw))/Math.max(d,1.5)*.9,now,nuevo?.005:.06);
+  if(nuevo){en.vozK=k;en.voz=k==='screech'?Math.max(0,GRITO_MIN-(st.t-en.grito)):V.i;}
+  else en.voz-=dt;
+  if(en.voz<=0){en.voz=rnd(...V.c);if(k==='screech')en.grito=st.t;if(c>0)voz[k](V.g);}}
 // al salir de la app o cambiar de pestaña se calla todo
 document.addEventListener('visibilitychange',()=>{if(!AC)return;const p=document.hidden?AC.suspend():AC.resume();p&&p.catch&&p.catch(()=>{});});
 
@@ -368,7 +398,7 @@ function goTo(tx,tz){const c=cellOf(en.x,en.z),t=passE(tx,tz)?{x:tx,z:tz}:nearFr
 const STEP_LEN=1.25,STEP_HEAR=30,STEP_VOL=1.3; // metros entre pasos del villano y distancia máxima a la que se oyen, volumen al tenerlo encima
 function updEnemy(dt){if(st.gone)return;const ox=en.x,oz=en.z;
   const hunt=st.revived;const ec=cellOf(en.x,en.z);
-  if(sees()||(hunt&&!inSafe()&&!st.hidden)){if(en.state!=='chase'&&st.screechCd<=0&&!hunt){sfx.screech();st.screechCd=8;toast('¡Te vio! Corre o escóndete.',2);}en.state='chase';en.lastSeen=st.t;en.lk=cellOf(pl.x,pl.z);}
+  if(sees()||(hunt&&!inSafe()&&!st.hidden)){if(en.state!=='chase'&&st.screechCd<=0&&!hunt){st.screechCd=8;toast('¡Te vio! Corre o escóndete.',2);}en.state='chase';en.lastSeen=st.t;en.lk=cellOf(pl.x,pl.z);}
   const cs=hunt?E_HUNT:E_CHASE;
   if(en.state==='patrol'){if(!en.path||!en.path.length){const t=enemyCells[(Math.random()*enemyCells.length)|0];if(Math.abs(t.x-ec.x)+Math.abs(t.z-ec.z)>(en.far?36:15)){goTo(t.x,t.z);en.far=false;}}follow(en,E_PATROL,dt);}
   else if(en.state==='linger'){ // espera junto al armario y luego se va lejos
@@ -420,7 +450,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     if(!st.hidden&&mm>.05){const n=Math.hypot(mx,mz),sp=((running||keys.ShiftLeft||keys.ShiftRight)?RUN:WALK)*mm*dt,fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
       const vx=(fx*mz+rx*mx)/n*sp,vz=(fz*mz+rz*mx)/n*sp;if(canStand(pl.x+vx,pl.z,.3))pl.x+=vx;if(canStand(pl.x,pl.z+vz,.3))pl.z+=vz;
       const fast=running||keys.ShiftLeft||keys.ShiftRight;const pb=pl.bob;pl.bob+=dt*(fast?13:9)*mm;if(Math.floor(pb/Math.PI)!==Math.floor(pl.bob/Math.PI))sfx.step();}
-    updEnemy(dt);updDog(dt);updAmb(dt);
+    updEnemy(dt);if(st.run)updVoz(dt);updDog(dt);updAmb(dt);
     // sonido de cercanía
     const ed=st.gone?99:d2(en.x,en.z,pl.x,pl.z);st.hb-=dt;if(ed<14&&st.hb<=0){sfx.beat(.35*(1-ed/14)+.08);st.hb=.32+(ed/14)*.9;}
     flash.intensity=ed<7&&Math.random()<.12?.4+Math.random()*.8:1.7;
