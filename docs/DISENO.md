@@ -18,7 +18,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 3. El villano patrulla. Si te ve, grita y te persigue.
    - Caminando, él es más rápido que tú. Corriendo (infinito), tú eres más rápido.
    - Puedes esconderte en armarios. Si te vio entrar, espera afuera 3 a 5 segundos y se va lejos.
-   - Si te atrapa pierdes una vida (de 3) y reapareces en el cuarto seguro. Con 0 vidas pierdes.
+   - Si te atrapa pierdes una vida (de 3), hay un susto de 1.5 segundos y reapareces en el cuarto seguro. Con 0 vidas pierdes.
 4. Con las 5 partes, las colocas en el símbolo del ritual del cuarto seguro.
 5. El perro revive, el villano desaparece por el resto de la partida y el perro te guía a la salida. Llegar a la salida es ganar.
 
@@ -51,6 +51,11 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - El volumen depende de la distancia y el lado (izquierda o derecha) de dónde está respecto a la vista del jugador. Cambian en vivo.
 - Alcance: respiración 22 m, gruñido 28 m, grito 45 m. Se ajusta en `VOZ` de `game.js`.
 
+## Susto al ser atrapado
+- Dura 1.5 segundos: la cámara gira hacia el villano, su cara queda de cerca, hay interferencia fuerte y un grito. También sale al perder la última vida.
+- Sin sangre ni destellos de pantalla completa. Si el celular pide reducir movimiento, casi no se sacude.
+- Se ajusta en `SUSTO` de `game.js`. La cara es provisional, hasta definir el diseño del villano.
+
 ## Estado actual (validado por el dueño)
 - Mecánica completa y dificultad aprobada.
 - Todo es de formas grises y siluetas provisionales. Sonido generado por código.
@@ -58,6 +63,6 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 ## Pendiente (en orden)
 1. Identidad: nombre del juego, nombres y diseño original de los 3 personajes, guía de estilo visual.
 2. Arte: texturas del hospital y muebles, modelos 3D de personajes (con Higgsfield), animaciones.
-3. Contenido: llaves y puertas cerradas, notas con la historia, un segundo piso, susto al ser atrapado.
+3. Contenido: llaves y puertas cerradas, notas con la historia, un segundo piso.
 4. Pruebas con 3 a 5 jugadores de 13+.
 5. Publicación (itch.io).

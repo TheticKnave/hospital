@@ -197,6 +197,14 @@ const eb=new THREE.Mesh(new THREE.CylinderGeometry(.3,.42,2.3,12),em);eb.positio
 const eh=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),em);eh.position.y=2.55;enemy.add(eh);
 const eyeM=new THREE.MeshBasicMaterial({color:0xff2200});for(const sx of[-.12,.12]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),eyeM);e.position.set(sx,2.6,.3);enemy.add(e);}
 const eyeL=new THREE.PointLight(0xff2200,.8,4.5,1.5);eyeL.position.set(0,2.6,.5);enemy.add(eyeL);scene.add(enemy);
+// cara de cerca (provisional): solo se ve en el susto al atraparte
+const cara=new THREE.Group(),boca=new THREE.Group();cara.visible=false;enemy.add(cara);
+{const ojo=new THREE.MeshPhongMaterial({color:0xcfc8b0,emissive:0x6a6452,shininess:60}),diente=new THREE.MeshPhongMaterial({color:0xb8ad8a,emissive:0x38331f}),negro=new THREE.MeshBasicMaterial({color:0x000000});
+ for(const[x,r]of[[-.125,.105],[.125,.08]]){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),ojo);o.position.set(x,2.6,.325-r);cara.add(o);}
+ boca.position.set(0,2.4,.22);cara.add(boca);
+ const hueco=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),negro);hueco.scale.set(.23,.1,.1);boca.add(hueco);
+ for(let i=0;i<8;i++)for(const s of[1,-1]){const u=(i-3.5)/4,l=.05+.02*((i*3+(s>0?0:1))%3),d=new THREE.Mesh(new THREE.ConeGeometry(.024,l,6),diente);
+   d.position.set(u*.21,s*(.095*Math.sqrt(1-u*u)-l*.35),.1*Math.sqrt(1-u*u*.8));if(s>0)d.rotation.x=Math.PI;d.rotation.z=((i*7)%5-2)*.07;boca.add(d);}}
 
 // perro revivido (silueta provisional)
 const dog=new THREE.Group();const db=new THREE.Mesh(new THREE.BoxGeometry(.4,.38,.85),beige);db.position.y=.45;dog.add(db);
@@ -210,14 +218,14 @@ const enemyCells=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(passE(x,z))enemyC
 let st,pl,en,dg;
 function reset(){
   exitOpen=false;
-  st={run:false,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0,drip:2,far:rnd(AMB_MIN,AMB_MAX)};
+  st={run:false,susto:null,lives:3,placed:false,revived:false,hidden:false,hw:null,prev:null,inv:0,over:false,t:0,talk:0,hb:0,step:0,screechCd:0,toastT:0,drip:2,far:rnd(AMB_MIN,AMB_MAX)};
   pl={x:P0.x,z:P0.z,yaw:Math.PI,pitch:0,bob:0};
   en={x:E0.x,z:E0.z,dir:0,state:'patrol',path:[],rep:0,lastSeen:-99,lk:null,linger:0,far:false,walk:0,voz:0,vozK:null,grito:-99};
   dg={x:R.x,z:R.z,path:null,dir:0};running=false;$('run').classList.remove('on');$('run').textContent='CORRER';
   furn.forEach(f=>{f.searched=false;f.part=null;});
   const pool=[...lugares].sort(()=>Math.random()-.5);
   parts.forEach((p,i)=>{p.got=false;p.f=pool[i];pool[i].part=p;p.m.visible=false;p.m.rotation.set(0,0,0);});
-  dog.visible=false;enemy.visible=true;exitL.color.set(0xff2a1a);sign.material.color.set(0xaa1a10);exitDoor.visible=true;
+  finSusto();dog.visible=false;enemy.visible=true;exitL.color.set(0xff2a1a);sign.material.color.set(0xaa1a10);exitDoor.visible=true;
   document.getElementById('hidev').style.display='none';
   updHud();
 }
@@ -237,6 +245,9 @@ const sfx={
   beat(v){tone('sine',62,45,v,.01,.16);tone('sine',58,42,v*.7,.01,.14,.2);},
   chime(){tone('triangle',660,660,.15,.01,.3);tone('triangle',990,990,.12,.01,.4,.12);},
   scream(){noise(.6,.01,.9,900,.7);tone('sawtooth',220,90,.3,.01,.9);},
+  // grito al atraparte: dura lo mismo que el susto, con la estática de la cámara encima
+  grito(){tone('sawtooth',520,1250,.3,.04,.4);tone('sawtooth',1250,240,.34,.25,1.15,.12);tone('square',930,190,.12,.2,1.15,.14);
+    noise(.55,.02,1.35,1900,1.4);noise(.3,.01,1.4,700,.8);for(let i=0;i<7;i++)noise(.22,.004,rnd(.04,.12),rnd(2500,5000),.7,'bandpass',i*.2+rnd(0,.1));},
   step(){noise(.05,.005,.08,500,1.5);},
   estep(v){tone('triangle',120,52,v*.7,.006,.17);noise(v,.004,.13,420,.8,'lowpass');noise(v*.3,.004,.05,1400,1.2);}, // paso pesado del villano
   door(){tone('sine',180,120,.15,.02,.25);noise(.12,.01,.2,400,2);},
@@ -330,6 +341,7 @@ const GUIDE=["Aquí estás a salvo. Él no puede entrar a este cuarto.","Busca l
 const d2=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
 function inSafe(x=pl.x,z=pl.z){const c=cellOf(x,z),ch=at(c.x,c.z);return ch==='S'||ch==='d';}
 function action(){
+  if(st.susto)return null;
   if(st.hidden)return{l:'SALIR',f:unhide};
   const all=parts.every(p=>p.got);
   if(!all){let bf=null,bd=.85;for(const f of lugares){if(f.searched)continue;const d=Math.hypot(Math.max(Math.abs(pl.x-f.x)-f.hx,0),Math.max(Math.abs(pl.z-f.z)-f.hz,0));if(d<bd){bd=d;bf=f;}}
@@ -422,10 +434,31 @@ function updEnemy(dt){if(st.gone)return;const ox=en.x,oz=en.z;
   if(st.inv<=0){const d=d2(en.x,en.z,pl.x,pl.z);
     if(!st.hidden&&!inSafe()&&d<.95)caught();}
 }
-function caught(){st.lives--;sfx.scream();const f=$('flash');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0;});
-  if(st.hidden){st.hidden=false;$('hidev').style.display='none';}
-  updHud();
+/* ---------- SUSTO AL ATRAPARTE ---------- */
+const SUSTO=1.5,SUSTO_GIRO=.35,CARA_Y=1.66; // segundos que dura, segundos que tarda el giro, altura a la que baja la cara
+const calma=matchMedia('(prefers-reduced-motion:reduce)').matches; // menos sacudida si el celular pide reducir movimiento
+function caught(){st.lives--;updHud();sfx.grito();hushAmb();$('toast').style.opacity=0;st.toastT=0;actEl.textContent='—';actEl.classList.remove('on');
+  // la cara queda del lado del villano, o en el hueco libre más cercano para que ningún muro la tape
+  const a0=Math.atan2(en.x-pl.x,en.z-pl.z);let a=a0;
+  for(const o of[0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.2,-2.2,3.1])if(canStand(pl.x+Math.sin(a0+o)*.7,pl.z+Math.cos(a0+o)*.7,.3)){a=a0+o;break;}
+  let g=(a+Math.PI-pl.yaw)%(Math.PI*2);if(g>Math.PI)g-=Math.PI*2;if(g<-Math.PI)g+=Math.PI*2; // gira por el lado más corto
+  st.susto={t:0,a,yaw:pl.yaw,g,pitch:pl.pitch,y:camera.position.y};cara.visible=true;em.emissive.set(0x2b2723);eyeL.intensity=.2;}
+function updSusto(dt){const s=st.susto;s.t+=dt;st.t+=dt;
+  if(s.t>=SUSTO){respawn();return;}
+  const k=Math.min(1,s.t/SUSTO_GIRO),e=k*k*(3-2*k),z=Math.max(0,(s.t-SUSTO_GIRO)/(SUSTO-SUSTO_GIRO)),q=calma?.15:1,j=v=>(Math.random()-.5)*v*q;
+  // el villano se agacha y acerca la cara
+  const d=.9-.12*e-.16*z;enemy.visible=true;enemy.scale.y=1;enemy.position.set(pl.x+Math.sin(s.a)*d,CARA_Y-2.52,pl.z+Math.cos(s.a)*d);
+  enemy.rotation.set(0,s.a+Math.PI+j(.05),0);boca.scale.y=.45+.65*Math.min(1,z*4)+j(.15);
+  camera.position.set(pl.x,s.y+(CARA_Y-s.y)*e,pl.z);
+  camera.rotation.set(s.pitch*(1-e)+j(.035),s.yaw+s.g*e+j(.035),j(.07));
+  camera.fov+=(68-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix();flash.intensity=1.5+j(.5);
+  // interferencia: estática, franjas y saltos de imagen, sin destellos de pantalla completa
+  $('grain').style.opacity=.34+.12*Math.sin(s.t*9)*q;canvas.style.transform=Math.random()<.35*q?`translate(${j(5)}%,${j(3)}%)`:'';}
+function finSusto(){st.susto=null;cara.visible=false;em.emissive.set(0);eyeL.intensity=.8;enemy.rotation.set(0,en.dir,0);$('grain').style.opacity='';canvas.style.transform='';}
+function respawn(){finSusto();enemy.visible=!st.gone;
   if(st.lives<=0){end(false);return;}
+  // la imagen vuelve desde negro
+  const f=$('flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='';f.style.opacity=0;}));
   pl.x=P0.x;pl.z=P0.z;pl.yaw=Math.PI;pl.pitch=0;en.x=E0.x;en.z=E0.z;en.state=st.revived?'chase':'patrol';en.path=[];en.linger=0;st.inv=2.5;
   toast(`Te atrapó. Te quedan ${st.lives} ${st.lives===1?'vida':'vidas'}.`,3);}
 function updDog(dt){if(!st.revived)return;const near=d2(dg.x,dg.z,pl.x,pl.z)<5;
@@ -440,17 +473,22 @@ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* ---------- BUCLE ---------- */
 const gctx=$('grain').getContext('2d'),gimg=gctx.createImageData(160,90);let gf=0;
-function grain(){const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}gctx.putImageData(gimg,0,0);}
+function grain(){const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}
+  // en el susto, franjas horizontales de señal perdida
+  if(st.susto)for(let n=0;n<6;n++){const y=Math.random()*88|0,h=1+(Math.random()*6|0),c=Math.random()<.5?0:200;
+    for(let i=y*640;i<Math.min(90,y+h)*640;i+=4)d[i]=d[i+1]=d[i+2]=c+Math.random()*55;}
+  gctx.putImageData(gimg,0,0);}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(st.run){st.t+=dt;st.inv-=dt;st.screechCd-=dt;
+function loop(now){requestAnimationFrame(loop);const real=(now-last)/1000,dt=Math.min(.05,real);last=now;
+  if(st.run&&st.susto)updSusto(Math.min(.25,real));
+  else if(st.run){st.t+=dt;st.inv-=dt;st.screechCd-=dt;
     // movimiento
     let mx=0,mz=0;if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
     if(joy.id!==null){mx+=joy.vx;mz-=joy.vy;}const mm=Math.min(1,Math.hypot(mx,mz));
     if(!st.hidden&&mm>.05){const n=Math.hypot(mx,mz),sp=((running||keys.ShiftLeft||keys.ShiftRight)?RUN:WALK)*mm*dt,fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
       const vx=(fx*mz+rx*mx)/n*sp,vz=(fz*mz+rz*mx)/n*sp;if(canStand(pl.x+vx,pl.z,.3))pl.x+=vx;if(canStand(pl.x,pl.z+vz,.3))pl.z+=vz;
       const fast=running||keys.ShiftLeft||keys.ShiftRight;const pb=pl.bob;pl.bob+=dt*(fast?13:9)*mm;if(Math.floor(pb/Math.PI)!==Math.floor(pl.bob/Math.PI))sfx.step();}
-    updEnemy(dt);if(st.run)updVoz(dt);updDog(dt);updAmb(dt);
+    updEnemy(dt);if(!st.susto){updVoz(dt);updDog(dt);updAmb(dt);}
     // sonido de cercanía
     const ed=st.gone?99:d2(en.x,en.z,pl.x,pl.z);st.hb-=dt;if(ed<14&&st.hb<=0){sfx.beat(.35*(1-ed/14)+.08);st.hb=.32+(ed/14)*.9;}
     flash.intensity=ed<7&&Math.random()<.12?.4+Math.random()*.8:1.7;
