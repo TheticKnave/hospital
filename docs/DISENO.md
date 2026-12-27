@@ -16,7 +16,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 1. Empiezas en el cuarto seguro. La guía explica el objetivo. El villano no puede entrar ahí.
 2. Revisas muebles (camas, burós, excusados, lavabos, escritorios, archiveros, estantes, cajas) para encontrar las 5 partes. Cambian de lugar en cada partida.
 3. El villano patrulla. Si te ve, grita y te persigue.
-   - Caminando, él es más rápido que tú. Corriendo, tú eres más rápido, pero la estamina se agota (ver Estamina).
+   - Caminando, él es más rápido que tú. Corriendo, tú eres más rápido, pero la estamina se agota y puedes tropezar (ver Estamina y Tropiezos).
    - Puedes esconderte en armarios. Si te vio entrar, espera afuera 3 a 5 segundos y se va lejos.
    - Si te atrapa pierdes una vida (de 3), hay un susto de 1.5 segundos y reapareces en el cuarto seguro. Con 0 vidas pierdes.
 4. Con las 5 partes, las colocas en el símbolo del ritual del cuarto seguro.
@@ -47,6 +47,16 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - Después de agotarse hay que volver a pulsar CORRER o Shift. Las reglas son iguales en celular y computadora.
 - La barra está arriba del botón CORRER y se oculta cuando está llena y el jugador no corre.
 - Se ajusta en las constantes `STAMINA_` al inicio de `game.js`.
+
+## Tropiezos
+- Al correr hay 5% de probabilidad de tropezar por cada segundo de carrera, igual en cualquier celular aunque cambien los cuadros por segundo. Nunca pasa al caminar, escondido o en el cuarto seguro.
+- La cámara cae de golpe a 0.4 m del piso, ladeada y con sacudida. Se oye el golpe y un quejido corto, y hay interferencia breve.
+- Durante 2 segundos no puedes moverte, correr ni usar ACCIÓN, pero sí mirar alrededor. Luego ya puedes moverte y la cámara sube en 0.4 segundos.
+- El modo correr se apaga: hay que volver a pulsar CORRER o Shift ya de pie.
+- El villano sigue moviéndose y puede atraparte en el piso. La estamina se recarga como estando quieto.
+- Protección: 4 segundos sin volver a tropezar después de levantarte.
+- Si el celular pide reducir movimiento, casi no se sacude.
+- Se ajusta en las constantes `TROPIEZO_` al inicio de `game.js`.
 
 ## Sonido ambiental
 - Todo se genera con Web Audio, sin archivos.
