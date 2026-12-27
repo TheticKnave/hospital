@@ -24,6 +24,11 @@ canvas#c{display:block;width:100%;height:100%}
 #act.on{opacity:1;border-color:#f6c96b;color:#f6c96b}
 #run{position:fixed;right:max(30px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 112px);width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,20,20,.55);color:#fff;font:600 11px ui-monospace,Menlo,monospace;touch-action:none}
 #run.on{background:rgba(140,20,20,.75);border-color:#ff6a5a}
+#run.off{opacity:.3;background:rgba(20,20,20,.55);border-color:rgba(255,255,255,.25);color:#999}
+#stam{position:fixed;right:max(30px,env(safe-area-inset-right));bottom:calc(max(28px,env(safe-area-inset-bottom)) + 204px);width:80px;height:5px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.18);pointer-events:none;opacity:0;transition:opacity .3s}
+#stam.on{opacity:.8}
+#stamf{height:100%;background:#d8d2c4;transform-origin:0 50%}
+#stam.bad #stamf{background:#e33}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#1a0f0f 0%,#000 75%);z-index:5}
 .scr h1{font:700 44px/1.05 ui-monospace,Menlo,monospace;letter-spacing:6px;margin:0 0 10px;color:#d8d2c4}
 .scr p{max-width:440px;color:#aaa;font-size:14px;line-height:1.55;margin:6px 0}

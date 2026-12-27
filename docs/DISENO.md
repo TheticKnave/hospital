@@ -16,7 +16,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 1. Empiezas en el cuarto seguro. La guía explica el objetivo. El villano no puede entrar ahí.
 2. Revisas muebles (camas, burós, excusados, lavabos, escritorios, archiveros, estantes, cajas) para encontrar las 5 partes. Cambian de lugar en cada partida.
 3. El villano patrulla. Si te ve, grita y te persigue.
-   - Caminando, él es más rápido que tú. Corriendo (infinito), tú eres más rápido.
+   - Caminando, él es más rápido que tú. Corriendo, tú eres más rápido, pero la estamina se agota (ver Estamina).
    - Puedes esconderte en armarios. Si te vio entrar, espera afuera 3 a 5 segundos y se va lejos.
    - Si te atrapa pierdes una vida (de 3), hay un susto de 1.5 segundos y reapareces en el cuarto seguro. Con 0 vidas pierdes.
 4. Con las 5 partes, las colocas en el símbolo del ritual del cuarto seguro.
@@ -38,7 +38,15 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 
 ## Controles
 - Celular: joystick a la izquierda, deslizar a la derecha para mirar, botones CORRER (alterna) y ACCIÓN (contextual: revisar, esconderse, salir, hablar, colocar).
-- Computadora: WASD, mouse, Shift para correr, E para acción.
+- Computadora: WASD, mouse, Shift para correr (mantener), E para acción.
+
+## Estamina
+- Correr gasta la barra: llena alcanza para 6 segundos seguidos. Con CORRER encendido pero sin moverse no se gasta.
+- Al dejar de correr hay 1 segundo de espera y luego se recarga. De vacía a llena: 8 segundos caminando, 5 quieto, 3 escondido en un armario o en el cuarto seguro.
+- Agotamiento: si llega a cero, no se puede correr hasta recuperar el 35%. La barra se pone roja, el botón CORRER se apaga y se ve desactivado, y se escucha una respiración agitada, más rápida y aguda que la del villano.
+- Después de agotarse hay que volver a pulsar CORRER o Shift. Las reglas son iguales en celular y computadora.
+- La barra está arriba del botón CORRER y se oculta cuando está llena y el jugador no corre.
+- Se ajusta en las constantes `STAMINA_` al inicio de `game.js`.
 
 ## Sonido ambiental
 - Todo se genera con Web Audio, sin archivos.
