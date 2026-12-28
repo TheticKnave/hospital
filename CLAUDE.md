@@ -9,7 +9,7 @@ Diseño completo en `docs/DISENO.md`. Léelo antes de cambiar mecánicas.
 - Responde en español, de forma breve y directa. Sin flechas ni símbolos tipo "→".
 
 ## Arquitectura
-- Sin build ni bundler: `index.html` + `style.css` + `mapa.js` (planta) + `game.js` (lógica), en ese orden. Three.js r128 se carga desde cdnjs.
+- Sin build ni bundler: `index.html` + `style.css` + `mapa.js` (planta) + `intro.js` (cinemática de introducción) + `game.js` (lógica), en ese orden. Three.js r128 se carga desde cdnjs.
 - Si `game.js` crece mucho, se puede dividir en varios archivos `.js` cargados con `<script>` en orden. No introducir npm, bundlers ni frameworks sin preguntar.
 - El mapa es una cuadrícula de texto (`MAP` en `mapa.js`), 1 celda = 1 m. Leyenda en el comentario de arriba del mapa. `ROOMS` da nombre a las salas y de ahí salen los letreros de las puertas. Plano: `docs/plano.png` (actualizarlo si cambia la planta).
 - Los muebles están en `FL` de `mapa.js` (tipo, x, z, pared). Son revisables si su tipo tiene nombre `n` en `FURN` y no llevan un 0 al final; son 36 a propósito, por la dificultad. Las 5 partes se reparten al azar entre ellos en cada partida.

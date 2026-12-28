@@ -510,10 +510,11 @@ function updSusto(dt){const s=st.susto;s.t+=dt;st.t+=dt;
   // interferencia: estática, franjas y saltos de imagen, sin destellos de pantalla completa
   $('grain').style.opacity=.34+.12*Math.sin(s.t*9)*q;canvas.style.transform=Math.random()<.35*q?`translate(${j(5)}%,${j(3)}%)`:'';}
 function finSusto(){st.susto=null;cara.visible=false;em.emissive.set(0);eyeL.intensity=.8;enemy.rotation.set(0,en.dir,0);$('grain').style.opacity='';canvas.style.transform='';}
+function desdeNegro(){const f=$('flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='';f.style.opacity=0;}));}
 function respawn(){finSusto();enemy.visible=!st.gone;
   if(st.lives<=0){end(false);return;}
   // la imagen vuelve desde negro
-  const f=$('flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='';f.style.opacity=0;}));
+  desdeNegro();
   pl.x=P0.x;pl.z=P0.z;pl.yaw=Math.PI;pl.pitch=0;en.x=E0.x;en.z=E0.z;en.state=st.revived?'chase':'patrol';en.path=[];en.linger=0;st.inv=2.5;
   toast(`Te atrapó. Te quedan ${st.lives} ${st.lives===1?'vida':'vidas'}.`,3);}
 function updDog(dt){if(!st.revived)return;const near=d2(dg.x,dg.z,pl.x,pl.z)<5;
@@ -559,6 +560,7 @@ function loop(now){requestAnimationFrame(loop);const real=(now-last)/1000,dt=Mat
     const s=7987+Math.floor(st.t);$('time').textContent=`22/12/2026 ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   }else if(!st.run){camera.position.set(pl.x,1.6,pl.z);camera.rotation.set(pl.pitch,pl.yaw,0);}
   if(++gf%2===0)grain();
+  if(intro.activa){intro.cuadro(Math.min(.25,real));return;}
   renderer.render(scene,camera);}
 // Si la pantalla está en vertical (la app no gira), el juego se dibuja girado 90° para jugarlo con el celular de lado
 const appEl=$('app'),flipEl=$('flip');
@@ -572,8 +574,13 @@ function doFlip(e){e.preventDefault();e.stopPropagation();flipped=!flipped;layou
 flipEl.addEventListener('touchstart',doFlip,{passive:false});flipEl.addEventListener('mousedown',doFlip);
 addEventListener('resize',()=>setTimeout(layout,60));layout();
 
+// introducción (intro.js): sale sola la primera vez; al terminar o saltarla empieza el juego
+const intro=crearIntro({renderer,aspect:()=>camera.aspect,audio:()=>AC&&{AC,master,noiseBuf,echo},tone,noise,env,graznido:voz.screech,wallTex,pisoTex:t4,calma,fin(){desdeNegro();jugar();}});
 reset();requestAnimationFrame(loop);
-$('go').addEventListener('click',()=>{try{const de=document.documentElement;const fs=de.requestFullscreen||de.webkitRequestFullscreen;if(fs&&matchMedia('(pointer:coarse)').matches){const pr=fs.call(de);pr&&pr.then&&pr.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}}catch(e){}
-  if(!AC)initAudio();else AC.resume&&AC.resume();$('start').style.display='none';st.run=true;last=performance.now();setTimeout(()=>toast(GUIDE[0]+' '+GUIDE[1],6,'Guía'),400);st.talk=2;});
+function jugar(){st.run=true;last=performance.now();setTimeout(()=>toast(GUIDE[0]+' '+GUIDE[1],6,'Guía'),400);st.talk=2;}
+function empezar(conIntro){try{const de=document.documentElement;const fs=de.requestFullscreen||de.webkitRequestFullscreen;if(fs&&matchMedia('(pointer:coarse)').matches){const pr=fs.call(de);pr&&pr.then&&pr.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}}catch(e){}
+  if(!AC)initAudio();else AC.resume&&AC.resume();$('start').style.display='none';$('app').classList.remove('inicio');if(conIntro)intro.iniciar();else jugar();}
+$('go').addEventListener('click',()=>empezar(!introVista()));
+$('verintro').addEventListener('click',()=>empezar(true));
 $('again').addEventListener('click',()=>{$('end').style.display='none';reset();st.run=true;last=performance.now();if(AC&&AC.resume)AC.resume();toast(GUIDE[1],4,'Guía');});
 }

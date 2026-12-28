@@ -8,12 +8,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
+<div id="app" class="inicio">
 <canvas id="c"></canvas>
 <canvas id="grain" width="160" height="90"></canvas>
 <div id="vig"></div>
 <div id="hidev"></div>
 <div id="flash"></div>
+<div id="negro"></div>
 <div id="hud">
   <div id="rec"><span class="dot"></span>REC · UNIDAD 07</div>
   <div id="clock"><div id="time">22/12/2026 02:13:07</div><div id="lives">VIDAS ■■■</div></div>
@@ -25,6 +26,12 @@
 <button id="act">—</button>
 <button id="run">CORRER</button>
 <div id="stam"><div id="stamf"></div></div>
+<div id="cel">
+  <div id="celt"><small>Número desconocido · ahora</small><div id="celm"></div><div id="cell"></div></div>
+  <canvas id="celf" width="240" height="240"></canvas>
+</div>
+<div id="sub"></div>
+<button id="skip">SALTAR</button>
 <button id="flip">VOLTEAR ⟲</button>
 
 <div class="scr" id="start">
@@ -32,7 +39,7 @@
   <p>Las 5 partes del perro están escondidas en camas, baños, escritorios, archiveros, estantes y cajas. Revisa los muebles donde aparezca REVISAR, llévalas al cuarto seguro y colócalas en el símbolo para revivirlo. Él te guiará a la salida.</p>
   <p>Él es más rápido que tú caminando, pero no si corres. Correr te cansa: si la barra llega a cero, no puedes correr hasta recuperar el aliento. Escóndete en un armario y espera a que se vaya. Tienes 3 vidas.</p>
   <p>Celular (horizontal): joystick a la izquierda, desliza a la derecha para mirar, botones de correr y acción.<br>Computadora: WASD, mouse para mirar, Shift para correr, E para acción.</p>
-  <button id="go">EMPEZAR</button>
+  <div class="fila"><button id="go">EMPEZAR</button><button id="verintro">Ver introducción</button></div>
   <small>Prototipo 0.5 · formas grises · personajes y nombres pendientes · usa audífonos</small>
 </div>
 <div class="scr" id="end">
@@ -44,6 +51,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="mapa.js"></script>
+<script src="intro.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

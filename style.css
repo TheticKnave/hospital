@@ -29,10 +29,29 @@ canvas#c{display:block;width:100%;height:100%}
 #stam.on{opacity:.8}
 #stamf{height:100%;background:#d8d2c4;transform-origin:0 50%}
 #stam.bad #stamf{background:#e33}
-.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#1a0f0f 0%,#000 75%);z-index:5}
-.scr h1{font:700 44px/1.05 ui-monospace,Menlo,monospace;letter-spacing:6px;margin:0 0 10px;color:#d8d2c4}
-.scr p{max-width:440px;color:#aaa;font-size:14px;line-height:1.55;margin:6px 0}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 24px;background:radial-gradient(ellipse at center,#1a0f0f 0%,#000 75%);z-index:5}
+.scr h1{font:700 38px/1.05 ui-monospace,Menlo,monospace;letter-spacing:6px;margin:0 0 10px;color:#d8d2c4}
+.scr p{max-width:min(92%,680px);color:#aaa;font-size:13px;line-height:1.45;margin:4px 0}
 .scr button{margin-top:22px;min-width:200px;min-height:52px;font:600 16px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#7a1010;color:#fff;border:0;border-radius:6px}
-.scr small{color:#666;margin-top:18px;font-size:12px}
+.scr small{color:#666;margin-top:10px;font-size:12px}
 #end{display:none}
+.inicio #flip{left:auto;right:16px;transform:none}
+.fila{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.fila button{margin-top:0}
+.scr #verintro{min-width:0;min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.5px;background:transparent;color:#bbb;border:1px solid rgba(255,255,255,.3)}
+/* cinemática de introducción: #app.intro oculta los controles y datos del juego */
+#negro,#cel,#sub,#skip{display:none}
+.intro #negro,.intro #sub,.intro #skip{display:block}
+.intro #lives,.intro #obj,.intro #cross,.intro #toast,.intro #act,.intro #run,.intro #stam,.intro #joy{display:none!important}
+#negro{position:fixed;inset:0;background:#000;pointer-events:none}
+.intro #cel{display:flex}
+#cel{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(74%,480px);box-sizing:border-box;gap:14px;align-items:center;padding:14px;border-radius:14px;background:#1b1f24;border:1px solid #343b44;opacity:0;pointer-events:none}
+#celt{flex:1;min-width:0;line-height:1.4}
+#celt small{color:#8b96a3;font-size:12px}
+#celm{min-height:2.8em;margin:6px 0;font-size:18px;color:#fff}
+#cell{min-height:2.8em;font-size:12px;color:#8fc7e8}
+#celf{width:120px;height:120px;border-radius:6px;opacity:0}
+#sub{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:62%;box-sizing:border-box;padding:7px 12px;border-radius:5px;background:rgba(0,0,0,.72);text-align:center;font-size:15px;line-height:1.4;pointer-events:none;opacity:0;z-index:6}
+#sub b{color:#f6c96b}
+#skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-width:96px;min-height:48px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(20,20,20,.7);color:#fff;font:600 13px ui-monospace,Menlo,monospace;letter-spacing:1px;touch-action:none;z-index:7}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

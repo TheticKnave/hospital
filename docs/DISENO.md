@@ -7,6 +7,28 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - 13+.
 - Navegador, prioridad celular en horizontal. También juega con teclado y mouse.
 
+## Historia
+- El jugador es un explorador urbano que graba lugares abandonados con su cámara corporal para su canal.
+- Recibe un mensaje anónimo con la ubicación del Hospital San Elías del Valle, cerrado desde hace 30 años y construido sobre un antiguo estudio de animación. Dice: "Él sigue ahí. Ayúdalo a salir." Trae la foto de un viejo muñeco de perro de caricatura.
+- Va esa noche. Al entrar, la puerta se azota y no abre. Una voz suave en su radio lo guía al cuarto con luz, que es el cuarto seguro.
+
+## Cinemática de introducción
+Dura 35 segundos y está en `intro.js`, hecha con formas simples en el mismo motor. Todo el sonido es de Web Audio.
+1. Mensaje (5 s): pantalla negra, notificación y texto letra por letra, con la foto del muñeco.
+2. Camino (8 s): noche, viento y grillos. Avanza por la tierra hacia la reja oxidada, con el hospital al fondo y una sola ventana iluminada.
+3. Reja (6 s): la empuja, rechina, camina a la entrada y enciende la linterna.
+4. Vestíbulo (8 s): la puerta se azota detrás, gira, jala y no abre. Se oye un graznido lejano, el mismo del villano.
+5. Radio (5 s): estática y la voz suave: "Por aquí. Ven al cuarto con luz. Aquí estás a salvo." Se enciende una luz al fondo del pasillo.
+6. Fundido a negro (3 s) y empieza el juego en el cuarto seguro.
+
+- Sale sola la primera vez en cada dispositivo, al tocar EMPEZAR. Se guarda en localStorage (`hospital_intro_vista`) al terminarla o saltarla. JUGAR OTRA VEZ no la repite.
+- "Ver introducción", en la pantalla de inicio, la vuelve a mostrar y luego empieza el juego.
+- SALTAR está siempre visible y lleva directo al juego. En computadora también funciona Escape.
+- Conserva grano, REC, hora y vaivén al caminar, y lleva subtítulos. La hora termina en 02:13:07, donde empieza el juego.
+- La voz de la radio es un murmullo sintetizado; el texto se entiende por el subtítulo. Lo que dice el jugador va solo en subtítulo.
+- La foto del perro es provisional, hasta definir su diseño.
+- Los tiempos están en `T1` a `FIN`, los textos en `SUBS` y los sonidos en `CUES`.
+
 ## Personajes (nombres y diseño pendientes, deben ser originales)
 - **El perro:** mascota de caricatura antigua. Sus 5 partes (cabeza, 2 brazos, 2 piernas) están escondidas en el hospital.
 - **La guía:** espera en el cuarto seguro y da pistas.
