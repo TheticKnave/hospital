@@ -1,6 +1,6 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8e8e8;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas#c{display:block;width:100%;height:100%}
-#app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform-origin:0 0}
+#app{--alto:100vh;position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;transform-origin:0 0}
 #flip{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:auto;min-width:44px;min-height:36px;background:rgba(0,0,0,.5);color:#ccc;border:1px solid rgba(255,255,255,.3);border-radius:6px;font:600 12px ui-monospace,Menlo,monospace;display:none;z-index:6}
 #grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.1;image-rendering:pixelated}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.88) 100%)}
@@ -35,10 +35,22 @@ canvas#c{display:block;width:100%;height:100%}
 .scr button{margin-top:22px;min-width:200px;min-height:52px;font:600 16px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#7a1010;color:#fff;border:0;border-radius:6px}
 .scr small{color:#666;margin-top:10px;font-size:12px}
 #end{display:none}
-.inicio #flip{left:auto;right:16px;transform:none}
-.fila{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
-.fila button{margin-top:0}
-.scr #verintro{min-width:0;min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.5px;background:transparent;color:#bbb;border:1px solid rgba(255,255,255,.3)}
+/* pantalla de inicio: dos columnas; los tamaños salen de --alto, el alto real del juego que pone layout() */
+#start{flex-direction:row;gap:4%;padding:calc(var(--alto)*.04) max(20px,env(safe-area-inset-top),env(safe-area-inset-right),env(safe-area-inset-bottom),env(safe-area-inset-left));box-sizing:border-box}
+#portada{flex:0 0 40%;display:flex;flex-direction:column;align-items:center}
+#portada h1{font-size:clamp(28px,calc(var(--alto)*.115),60px);letter-spacing:.1em;margin:0}
+#portada button{width:100%;max-width:280px;min-width:0;margin-top:calc(var(--alto)*.05)}
+#portada #verintro{min-height:44px;margin-top:calc(var(--alto)*.03);font-size:13px;letter-spacing:.5px;background:transparent;color:#bbb;border:1px solid rgba(255,255,255,.3)}
+#portada small{margin-top:calc(var(--alto)*.03);color:#888}
+#ayuda{flex:0 1 520px;min-width:0;text-align:left}
+#ayuda p{max-width:none;margin:0 0 .7em;font-size:clamp(12px,calc(var(--alto)*.038),17px);line-height:1.4}
+#ayuda p:last-of-type{margin-bottom:0}
+#ayuda b{color:#d8d2c4}
+.teclado{display:none}
+@media (pointer:fine){.tactil{display:none}.teclado{display:block}}
+.inicio #flip{top:auto;bottom:12px;left:20px;transform:none}
+/* ventana angosta de computadora: ahí el juego no se gira */
+@media (orientation:portrait) and (pointer:fine){#start{flex-direction:column;gap:28px}#portada{flex:none;width:100%}#ayuda{flex:none}}
 /* cinemática de introducción: #app.intro oculta los controles y datos del juego */
 #negro,#cel,#sub,#skip{display:none}
 .intro #negro,.intro #sub,.intro #skip{display:block}

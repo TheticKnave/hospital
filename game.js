@@ -567,7 +567,7 @@ const appEl=$('app'),flipEl=$('flip');
 function layout(){const w=innerWidth,h=innerHeight;rotMode=(h>w&&matchMedia('(pointer:coarse)').matches)?1:0;
   if(rotMode){VW=h;VH=w;appEl.style.transform=flipped?'rotate(-90deg) translateX(-100%)':'rotate(90deg) translateY(-100%)';}
   else{VW=w;VH=h;appEl.style.transform='';}
-  appEl.style.width=VW+'px';appEl.style.height=VH+'px';flipEl.style.display=rotMode?'block':'none';
+  appEl.style.width=VW+'px';appEl.style.height=VH+'px';appEl.style.setProperty('--alto',VH+'px');flipEl.style.display=rotMode?'block':'none';
   renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();}
 function gp(t){const x=t.clientX,y=t.clientY;if(!rotMode)return{x,y};return flipped?{x:innerHeight-y,y:x}:{x:y,y:innerWidth-x};}
 function doFlip(e){e.preventDefault();e.stopPropagation();flipped=!flipped;layout();}

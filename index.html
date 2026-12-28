@@ -35,12 +35,19 @@
 <button id="flip">VOLTEAR ⟲</button>
 
 <div class="scr" id="start">
-  <h1>HOSPITAL</h1>
-  <p>Las 5 partes del perro están escondidas en camas, baños, escritorios, archiveros, estantes y cajas. Revisa los muebles donde aparezca REVISAR, llévalas al cuarto seguro y colócalas en el símbolo para revivirlo. Él te guiará a la salida.</p>
-  <p>Él es más rápido que tú caminando, pero no si corres. Correr te cansa: si la barra llega a cero, no puedes correr hasta recuperar el aliento. Escóndete en un armario y espera a que se vaya. Tienes 3 vidas.</p>
-  <p>Celular (horizontal): joystick a la izquierda, desliza a la derecha para mirar, botones de correr y acción.<br>Computadora: WASD, mouse para mirar, Shift para correr, E para acción.</p>
-  <div class="fila"><button id="go">EMPEZAR</button><button id="verintro">Ver introducción</button></div>
-  <small>Prototipo 0.5 · formas grises · personajes y nombres pendientes · usa audífonos</small>
+  <div id="portada">
+    <h1>HOSPITAL</h1>
+    <button id="go">EMPEZAR</button>
+    <button id="verintro">Ver introducción</button>
+    <small>Prototipo 0.5 · usa audífonos</small>
+  </div>
+  <div id="ayuda">
+    <p><b>Busca</b> las 5 partes del perro en los muebles que digan REVISAR. Llévalas al símbolo del cuarto seguro para revivirlo: él te guiará a la salida.</p>
+    <p><b>Huye</b> corriendo: caminando te alcanza. Correr te cansa.</p>
+    <p><b>Escóndete</b> en un armario hasta que se vaya. Tienes 3 vidas.</p>
+    <p class="tactil"><b>Controles:</b> izquierda para moverte, derecha para mirar.</p>
+    <p class="teclado"><b>Controles:</b> WASD, mouse para mirar, Shift para correr, E para acción.</p>
+  </div>
 </div>
 <div class="scr" id="end">
   <h1 id="endt">ESCAPASTE</h1>
