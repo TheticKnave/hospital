@@ -1,7 +1,7 @@
 // Hospital — introducción: el video media/intro.mp4 y, si no carga o falla, la cinemática hecha con Three.js. Se carga antes de game.js, que le pasa el motor y el audio en crearIntro(k)
 /* k: renderer, aspect() proporción de pantalla, audio() {AC,master,noiseBuf,echo} o null, tone, noise, env, graznido(salida),
    gp(toque) pasa un toque a coordenadas del juego, aunque esté girado; wallTex y pisoTex (texturas del juego), calma (menos sacudida), fin() se llama una vez al terminar o saltar */
-const INTRO_CLAVE='hospital_intro_vista';
+const INTRO_CLAVE='hospital_video_visto';
 function introVista(){try{return localStorage.getItem(INTRO_CLAVE)==='1';}catch(e){return false;}}
 function crearIntro(k){
 const $=i=>document.getElementById(i);

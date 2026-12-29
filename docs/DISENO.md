@@ -15,7 +15,7 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 ## Cinemática de introducción
 Es el video `media/intro.mp4`, a pantalla completa y con sonido. Al terminar empieza el juego en el cuarto seguro.
 
-- Sale sola la primera vez en cada dispositivo, al tocar EMPEZAR. Se guarda en localStorage (`hospital_intro_vista`) al terminarla o saltarla. JUGAR OTRA VEZ no la repite.
+- Sale sola la primera vez en cada dispositivo, al tocar EMPEZAR. Se guarda en localStorage (`hospital_video_visto`) al terminarla o saltarla. JUGAR OTRA VEZ no la repite.
 - "Ver introducción", en la pantalla de inicio, la vuelve a mostrar y luego empieza el juego.
 - SALTAR está siempre visible y lleva directo al juego. En computadora también funciona Escape.
 - El video va dentro de `#app`, así que gira con `layout()`. Se ve completo, sin recortes: si la pantalla es más ancha que el video, quedan franjas negras. En iPhone no abre el reproductor del sistema (`playsinline`).
