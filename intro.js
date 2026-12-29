@@ -1,6 +1,6 @@
-// Hospital — cinemática de introducción. Se carga antes de game.js, que le pasa el motor y el audio en crearIntro(k)
+// Hospital — introducción: el video media/intro.mp4 y, si no carga o falla, la cinemática hecha con Three.js. Se carga antes de game.js, que le pasa el motor y el audio en crearIntro(k)
 /* k: renderer, aspect() proporción de pantalla, audio() {AC,master,noiseBuf,echo} o null, tone, noise, env, graznido(salida),
-   wallTex y pisoTex (texturas del juego), calma (menos sacudida), fin() se llama una vez al terminar o saltar */
+   gp(toque) pasa un toque a coordenadas del juego, aunque esté girado; wallTex y pisoTex (texturas del juego), calma (menos sacudida), fin() se llama una vez al terminar o saltar */
 const INTRO_CLAVE='hospital_intro_vista';
 function introVista(){try{return localStorage.getItem(INTRO_CLAVE)==='1';}catch(e){return false;}}
 function crearIntro(k){
@@ -219,19 +219,50 @@ function camara(dt){let x=0,z,yaw=0,pitch=0;
   if(cam.aspect!==k.aspect()){cam.aspect=k.aspect();cam.updateProjectionMatrix();}}
 
 /* ---------- CONTROL ---------- */
-function iniciar(){if(on)return;on=true;T=0;cue=0;bob=0;ant=null;golpe=0;grillo=0;subI=-2;letras=-1;
-  $('app').classList.add('intro');
+function iniciar(){if(on)return;on=true;$('app').classList.add('intro');abrirVideo();}
+function iniciarCine(){T=0;cue=0;bob=0;ant=null;golpe=0;grillo=0;subI=-2;letras=-1;
   try{const c=$('celf');foto(c.getContext('2d'),c.width,c.height);escribe();subtitulo();$('negro').style.opacity=1;construir();abrirAudio();}catch(e){console.warn('Introducción no disponible',e);terminar();}}
 function terminar(){if(!on)return;on=false;try{localStorage.setItem(INTRO_CLAVE,'1');}catch(e){}
-  cerrarAudio();destruir();$('app').classList.remove('intro');$('grain').style.opacity='';$('sub').style.opacity=0;k.fin();}
-function cuadro(dt){try{T+=dt;while(cue<CUES.length&&T>=CUES[cue][0])CUES[cue++][1]();
+  cerrarVideo();cerrarAudio();destruir();$('app').classList.remove('intro');$('grain').style.opacity='';$('sub').style.opacity=0;k.fin();}
+
+/* ---------- VIDEO ---------- */
+const VIDEO='media/intro.mp4',ESPERA=10; // segundos sin avanzar antes de pasar al respaldo
+const vd=$('video');let enVideo=false,quieto=0,vt=0,volumen=null;
+// la primera vez se va descargando desde la pantalla de inicio
+if(!introVista()){vd.preload='auto';vd.src=VIDEO;}
+function abrirVideo(){enVideo=true;quieto=0;vt=0;$('app').classList.add('video');
+  // el sonido de fondo del juego calla mientras dura el video
+  const a=k.audio();if(a){volumen=a.master.gain.value;a.master.gain.value=0;}
+  if(!vd.getAttribute('src'))vd.src=VIDEO;else if(vd.error)vd.load();
+  vd.muted=false;vd.volume=1;reproducir();}
+// AbortError es una pausa (llamada, cambio de app): no es un fallo del video
+function reproducir(){const p=vd.play();p&&p.catch&&p.catch(e=>{if(e.name!=='AbortError'&&!vt)respaldo(e);});}
+function cerrarVideo(){if(!enVideo)return;enVideo=false;vd.pause();vd.removeAttribute('src');vd.load();$('app').classList.remove('video');aviso('');
+  const a=k.audio();if(a&&volumen!==null)a.master.gain.value=volumen;volumen=null;}
+function respaldo(e){if(!enVideo)return;console.warn('Video de introducción no disponible, se usa la cinemática',e);cerrarVideo();iniciarCine();}
+function aviso(t){const e=$('sub');if(e.textContent!==t)e.textContent=t;e.style.opacity=t?1:0;}
+function cuadroVideo(dt){if(vd.currentTime!==vt){vt=vd.currentTime;quieto=0;aviso('');return;}
+  if(vd.ended)return;
+  if(vd.paused&&vt){aviso('Toca la pantalla para continuar');return;}
+  quieto+=dt;if(quieto>ESPERA)respaldo('no avanza');else if(quieto>1)aviso('Cargando…');}
+vd.addEventListener('ended',()=>{if(enVideo)terminar();});
+vd.addEventListener('error',()=>{if(enVideo)respaldo(vd.error&&vd.error.message);});
+document.addEventListener('visibilitychange',()=>{if(!enVideo)return;if(document.hidden)vd.pause();else reproducir();});
+
+function cuadro(dt){if(enVideo){cuadroVideo(dt);return;}
+  try{T+=dt;while(cue<CUES.length&&T>=CUES[cue][0])CUES[cue++][1]();
     if(T>=FIN){terminar();return;}
     escribe();subtitulo();reloj();ambiente(dt);$('negro').style.opacity=negro();
     $('grain').style.opacity=T>=T5&&T<T5+.6?.32:T>=T5&&T<T6?.17:'';
     camara(dt);const s=T<T4?ext:int;if(cam.parent!==s)s.add(cam);k.renderer.render(s,cam);
   }catch(e){console.warn('Introducción interrumpida',e);terminar();}}
 function saltar(e){e.preventDefault();e.stopPropagation();terminar();}
-$('skip').addEventListener('touchstart',saltar,{passive:false});$('skip').addEventListener('click',saltar);
+// toque sobre SALTAR, con 10 px de margen, en coordenadas del juego
+function enSaltar(t){const p=k.gp(t),b=$('skip'),x=p.x-b.offsetLeft,y=p.y-b.offsetTop;return x>-10&&y>-10&&x<b.offsetWidth+10&&y<b.offsetHeight+10;}
+document.addEventListener('touchstart',e=>{if(on&&[...e.changedTouches].some(enSaltar))saltar(e);},{passive:false,capture:true});
+$('skip').addEventListener('click',saltar);
+// si el sistema pausó el video, un toque lo reanuda
+document.addEventListener('click',()=>{if(enVideo&&vd.paused&&vt&&!vd.ended)reproducir();});
 addEventListener('keydown',e=>{if(on&&e.code==='Escape')terminar();});
 return{iniciar,cuadro,get activa(){return on;}};
 }

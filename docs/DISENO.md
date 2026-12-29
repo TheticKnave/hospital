@@ -13,7 +13,17 @@ Terror en primera persona con estética de cámara corporal: grano, marca REC, h
 - Va esa noche. Al entrar, la puerta se azota y no abre. Una voz suave en su radio lo guía al cuarto con luz, que es el cuarto seguro.
 
 ## Cinemática de introducción
-Dura 35 segundos y está en `intro.js`, hecha con formas simples en el mismo motor. Todo el sonido es de Web Audio.
+Es el video `media/intro.mp4`, a pantalla completa y con sonido. Al terminar empieza el juego en el cuarto seguro.
+
+- Sale sola la primera vez en cada dispositivo, al tocar EMPEZAR. Se guarda en localStorage (`hospital_intro_vista`) al terminarla o saltarla. JUGAR OTRA VEZ no la repite.
+- "Ver introducción", en la pantalla de inicio, la vuelve a mostrar y luego empieza el juego.
+- SALTAR está siempre visible y lleva directo al juego. En computadora también funciona Escape.
+- El video va dentro de `#app`, así que gira con `layout()`. Se ve completo, sin recortes: si la pantalla es más ancha que el video, quedan franjas negras. En iPhone no abre el reproductor del sistema (`playsinline`).
+- Si se cambia de app, el video se pausa y sigue al volver. Si el sistema no lo deja seguir solo, pide tocar la pantalla.
+- Para cambiarlo basta con reemplazar el archivo. Conviene MP4 con video H.264 y audio AAC, que funciona en todos los celulares, y que pese poco.
+
+### Respaldo
+Si el video falta, falla o pasa 10 segundos sin avanzar, sale la cinemática anterior con las mismas reglas. Dura 35 segundos y está en `intro.js`, hecha con formas simples en el mismo motor. Todo el sonido es de Web Audio.
 1. Mensaje (5 s): pantalla negra, notificación y texto letra por letra, con la foto del muñeco.
 2. Camino (8 s): noche, viento y grillos. Avanza por la tierra hacia la reja oxidada, con el hospital al fondo y una sola ventana iluminada.
 3. Reja (6 s): la empuja, rechina, camina a la entrada y enciende la linterna.
@@ -21,9 +31,6 @@ Dura 35 segundos y está en `intro.js`, hecha con formas simples en el mismo mot
 5. Radio (5 s): estática y la voz suave: "Por aquí. Ven al cuarto con luz. Aquí estás a salvo." Se enciende una luz al fondo del pasillo.
 6. Fundido a negro (3 s) y empieza el juego en el cuarto seguro.
 
-- Sale sola la primera vez en cada dispositivo, al tocar EMPEZAR. Se guarda en localStorage (`hospital_intro_vista`) al terminarla o saltarla. JUGAR OTRA VEZ no la repite.
-- "Ver introducción", en la pantalla de inicio, la vuelve a mostrar y luego empieza el juego.
-- SALTAR está siempre visible y lleva directo al juego. En computadora también funciona Escape.
 - Conserva grano, REC, hora y vaivén al caminar, y lleva subtítulos. La hora termina en 02:13:07, donde empieza el juego.
 - La voz de la radio es un murmullo sintetizado; el texto se entiende por el subtítulo. Lo que dice el jugador va solo en subtítulo.
 - La foto del perro es provisional, hasta definir su diseño.

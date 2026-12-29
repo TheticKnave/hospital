@@ -575,7 +575,7 @@ flipEl.addEventListener('touchstart',doFlip,{passive:false});flipEl.addEventList
 addEventListener('resize',()=>setTimeout(layout,60));layout();
 
 // introducción (intro.js): sale sola la primera vez; al terminar o saltarla empieza el juego
-const intro=crearIntro({renderer,aspect:()=>camera.aspect,audio:()=>AC&&{AC,master,noiseBuf,echo},tone,noise,env,graznido:voz.screech,wallTex,pisoTex:t4,calma,fin(){desdeNegro();jugar();}});
+const intro=crearIntro({renderer,gp,aspect:()=>camera.aspect,audio:()=>AC&&{AC,master,noiseBuf,echo},tone,noise,env,graznido:voz.screech,wallTex,pisoTex:t4,calma,fin(){desdeNegro();jugar();}});
 reset();requestAnimationFrame(loop);
 function jugar(){st.run=true;last=performance.now();setTimeout(()=>toast(GUIDE[0]+' '+GUIDE[1],6,'Guía'),400);st.talk=2;}
 function empezar(conIntro){try{const de=document.documentElement;const fs=de.requestFullscreen||de.webkitRequestFullscreen;if(fs&&matchMedia('(pointer:coarse)').matches){const pr=fs.call(de);pr&&pr.then&&pr.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}}catch(e){}
